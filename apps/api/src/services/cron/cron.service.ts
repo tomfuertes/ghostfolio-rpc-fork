@@ -1,5 +1,6 @@
 import { UserService } from '@ghostfolio/api/app/user/user.service';
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
+import { OndoTokenSyncService } from '@ghostfolio/api/services/data-provider/eth-rpc/ondo-token-sync.service';
 import { ExchangeRateDataService } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service';
 import { PropertyService } from '@ghostfolio/api/services/property/property.service';
 import { DataGatheringService } from '@ghostfolio/api/services/queues/data-gathering/data-gathering.service';
@@ -12,7 +13,7 @@ import {
 } from '@ghostfolio/common/config';
 import { getAssetProfileIdentifier } from '@ghostfolio/common/helper';
 
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 
 @Injectable()
@@ -24,6 +25,7 @@ export class CronService {
     private readonly configurationService: ConfigurationService,
     private readonly dataGatheringService: DataGatheringService,
     private readonly exchangeRateDataService: ExchangeRateDataService,
+    private readonly ondoTokenSyncService: OndoTokenSyncService,
     private readonly propertyService: PropertyService,
     private readonly twitterBotService: TwitterBotService,
     private readonly userService: UserService
@@ -78,6 +80,17 @@ export class CronService {
             }
           };
         })
+      );
+    }
+  }
+
+  @Cron('0 3 * * 1')
+  public async runOndoTokenSync() {
+    if (await this.isDataGatheringEnabled()) {
+      const result = await this.ondoTokenSyncService.syncTokens();
+      Logger.log(
+        `Ondo token sync: ${result.upserted} upserted, ${result.errors} errors`,
+        'CronService'
       );
     }
   }

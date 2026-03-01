@@ -4,6 +4,7 @@ import { CryptocurrencyModule } from '@ghostfolio/api/services/cryptocurrency/cr
 import { AlphaVantageService } from '@ghostfolio/api/services/data-provider/alpha-vantage/alpha-vantage.service';
 import { CoinGeckoService } from '@ghostfolio/api/services/data-provider/coingecko/coingecko.service';
 import { EodHistoricalDataService } from '@ghostfolio/api/services/data-provider/eod-historical-data/eod-historical-data.service';
+import { EthRpcService } from '@ghostfolio/api/services/data-provider/eth-rpc/eth-rpc.service';
 import { FinancialModelingPrepService } from '@ghostfolio/api/services/data-provider/financial-modeling-prep/financial-modeling-prep.service';
 import { GhostfolioService } from '@ghostfolio/api/services/data-provider/ghostfolio/ghostfolio.service';
 import { GoogleSheetsService } from '@ghostfolio/api/services/data-provider/google-sheets/google-sheets.service';
@@ -37,6 +38,7 @@ import { DataProviderService } from './data-provider.service';
     CoinGeckoService,
     DataProviderService,
     EodHistoricalDataService,
+    EthRpcService,
     FinancialModelingPrepService,
     GhostfolioService,
     GoogleSheetsService,
@@ -48,6 +50,7 @@ import { DataProviderService } from './data-provider.service';
         AlphaVantageService,
         CoinGeckoService,
         EodHistoricalDataService,
+        EthRpcService,
         FinancialModelingPrepService,
         GhostfolioService,
         GoogleSheetsService,
@@ -60,6 +63,7 @@ import { DataProviderService } from './data-provider.service';
         alphaVantageService,
         coinGeckoService,
         eodHistoricalDataService,
+        ethRpcService,
         financialModelingPrepService,
         ghostfolioService,
         googleSheetsService,
@@ -70,6 +74,7 @@ import { DataProviderService } from './data-provider.service';
         alphaVantageService,
         coinGeckoService,
         eodHistoricalDataService,
+        ethRpcService,
         financialModelingPrepService,
         ghostfolioService,
         googleSheetsService,
@@ -80,6 +85,11 @@ import { DataProviderService } from './data-provider.service';
     },
     YahooFinanceDataEnhancerService
   ],
-  exports: [DataProviderService, ManualService, YahooFinanceService]
+  exports: [
+    DataProviderService,
+    EthRpcService,
+    ManualService,
+    YahooFinanceService
+  ]
 })
 export class DataProviderModule {}

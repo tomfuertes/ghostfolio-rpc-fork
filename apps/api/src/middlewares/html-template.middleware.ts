@@ -1,5 +1,6 @@
 import { environment } from '@ghostfolio/api/environments/environment';
 import { I18nService } from '@ghostfolio/api/services/i18n/i18n.service';
+import { PropertyService } from '@ghostfolio/api/services/property/property.service';
 import {
   DEFAULT_LANGUAGE_CODE,
   STORYBOOK_PATH,
@@ -89,8 +90,14 @@ const locales = {
 @Injectable()
 export class HtmlTemplateMiddleware implements NestMiddleware {
   private indexHtmlMap: { [languageCode: string]: string } = {};
+  private widgetScriptUrl: string | null = null;
+  private widgetScriptUrlFetchedAt = 0;
+  private static readonly WIDGET_CACHE_TTL_MS = 60_000;
 
-  public constructor(private readonly i18nService: I18nService) {
+  public constructor(
+    private readonly i18nService: I18nService,
+    private readonly propertyService: PropertyService
+  ) {
     try {
       this.indexHtmlMap = SUPPORTED_LANGUAGE_CODES.reduce(
         (map, languageCode) => ({
@@ -111,7 +118,26 @@ export class HtmlTemplateMiddleware implements NestMiddleware {
     }
   }
 
-  public use(request: Request, response: Response, next: NextFunction) {
+  private async getWidgetScriptUrl(): Promise<string | null> {
+    const now = Date.now();
+    if (
+      now - this.widgetScriptUrlFetchedAt <
+      HtmlTemplateMiddleware.WIDGET_CACHE_TTL_MS
+    ) {
+      return this.widgetScriptUrl;
+    }
+    try {
+      const url =
+        await this.propertyService.getByKey<string>('WIDGET_SCRIPT_URL');
+      this.widgetScriptUrl = url || null;
+    } catch {
+      // Keep stale value on error
+    }
+    this.widgetScriptUrlFetchedAt = now;
+    return this.widgetScriptUrl;
+  }
+
+  public async use(request: Request, response: Response, next: NextFunction) {
     const path = request.originalUrl.replace(/\/$/, '');
     let languageCode = path.substr(1, 2);
 
@@ -148,12 +174,21 @@ export class HtmlTemplateMiddleware implements NestMiddleware {
         }),
         title:
           locales[path]?.title ??
-          `${title} – ${this.i18nService.getTranslation({
+          `${title} - ${this.i18nService.getTranslation({
             languageCode,
             id: 'slogan'
           })}`
       });
 
+      const widgetUrl = await this.getWidgetScriptUrl();
+      if (widgetUrl) {
+        return response.send(
+          indexHtml.replace(
+            '</body>',
+            `<script src="${widgetUrl}"></script></body>`
+          )
+        );
+      }
       return response.send(indexHtml);
     }
   }

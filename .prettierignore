@@ -2,4 +2,5 @@
 /.nx/workspace-data
 /apps/client/src/polyfills.ts
 /dist
+/docs
 /test/import
